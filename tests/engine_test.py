@@ -6,6 +6,7 @@ import unittest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
+# import engine functions
 from reasoning_engine import (
     build_initial_facts,
     forward_chaining,
@@ -15,6 +16,7 @@ from reasoning_engine import (
     get_ineligible_reasons,
     evaluate_courses
 )
+
 
 # =============== build_initial_facts Test Cases (9) ================
 class TestBuildInitialFacts(unittest.TestCase):

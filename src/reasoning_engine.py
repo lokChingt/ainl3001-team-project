@@ -1,6 +1,16 @@
+# import facts and rules loader from knowledge base
 from knowledge_base import load_courses, load_rules, get_course_rules
 
+
 def build_initial_facts(known_facts, course):
+    """
+    input:
+        known_facts: dictionary
+        course: dictionary
+    return: 
+        facts: set
+    """
+
     course_id = course["_id"]
 
     facts = set()
@@ -35,6 +45,15 @@ def build_initial_facts(known_facts, course):
 
 
 def forward_chaining(known_facts, rules):
+    """
+    input:
+        known_facts: set
+        rules: list of dictionary
+    return: 
+        inferred_facts: set
+        triggered_rules: list of dictionary
+    """
+    
     inferred_facts = set(known_facts)
     triggered_rules = []
     triggered_rule_ids = set()
@@ -75,7 +94,8 @@ def calculate_score(triggered_rules, all_rules):
     input:
         triggered_rules: list of dictionary
         all_rules: list of dictionary
-    return: score: int
+    return: 
+        score: int
     """
 
     score = 0
@@ -96,16 +116,18 @@ def calculate_score(triggered_rules, all_rules):
 
 def rank_courses(results):
     """
-    input: results: list of course dictionary
+    input: 
+        results: list of course dictionary
     return: 
         ranked_courses: list of eligible course dictionary
         ineligible_courses: list of ineligible course dictionary
     """
 
+    # check eligibility
     eligible_courses = [course for course in results if course["is_eligible"]]
     ineligible_courses = [course for course in results if not course["is_eligible"]]
 
-    # sort by score
+    # sort by score, then course name in alphabetic order
     ranked_courses = sorted(eligible_courses, key=lambda course: (-course["score"], course["name"]))
 
     # add ranking
@@ -116,9 +138,16 @@ def rank_courses(results):
 
 
 def get_course_reasons(triggered_rules):
+    """
+    input:
+        triggered_rules: list of dictionary
+    return: 
+        reasons: list
+    """
+
     reasons = []
 
-    # get reason for each applied rules
+    # get reason for each applied rules (R1-3)
     for rule in triggered_rules:
         rule_id = rule["rule_id"]
 
@@ -132,6 +161,7 @@ def get_course_reasons(triggered_rules):
             case _:
                 continue
 
+        # check if reason already existed
         if reason not in reasons:
             reasons.append(reason)
 
@@ -139,21 +169,31 @@ def get_course_reasons(triggered_rules):
 
 
 def get_ineligible_reasons(student, course):
+    """
+    input:
+        student: dictionary
+        course: dictionary
+    return:
+        reasons: list
+    """
+
     reasons = []
 
+    # get required credits
     required_credits = course["hard"]["min_credits"]
 
     # check if insufficient credits
     if student["credits"] < required_credits:
         reasons.append(f"Insufficient credits: {student['credits']} completed, {required_credits} required")
 
-
+    # get unqiue subjects from student and course requirment
     passed_subjects = set(student.get("passed_subjects", []))
     required_subjects = set(course["hard"]["requires"])
 
+    # get missing subjects
     missing_subjects = required_subjects - passed_subjects
 
-    # check if missing subjects
+    # add missing subject reason if missing
     if missing_subjects:
         subjects = ", ".join(sorted(missing_subjects))
         reasons.append(f"Missing subjects {subjects}")
@@ -206,9 +246,13 @@ def evaluate_courses(known_facts, courses, all_rules):
 
 
 
+# --------- LITTLE DEMO OF FORWARD CHAINING -----------
+
 if __name__ == "__main__":
+    # get all courses
     courses = load_courses()
 
+    # sample student info
     temp_facts = {
         "name" : "John",
         "credits": 45,
@@ -217,9 +261,12 @@ if __name__ == "__main__":
         "career_goal": "software"
     }
 
+    # get all rules
     all_rules = load_rules()
 
+    # get ranked eligible courses and ineligible courses
     ranked_courses, ineligible_courses = evaluate_courses(temp_facts, courses, all_rules)
+
 
     # display Recommended Courses
     print("\n--------- Recommended Courses ----------")
@@ -235,6 +282,7 @@ if __name__ == "__main__":
             f"{course['score']:<7}"
             f"{reasons}"
         )
+
 
     # display Ineligible Courses
     print("\n--------- Ineligible Courses ----------")
