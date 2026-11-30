@@ -51,6 +51,60 @@ In program choose:
 1. Recommed Course: enter facts to get ranked courses with explaination.
 2. Check Course: enter facts and course to see what you still need to meet.
 
+## Example Outputs
+
+### Recommend Course: clear match
+Student: John, 67 credits, passed math + science, favourite subject computing, career goal software
+```
+========================================
+          Recommended Courses           
+========================================
+Recommendation for John (67 credits)
+
+Best match: Computer Science (score 3)
+  Eligible for Computer Science because you meet all requirements; it matches your fav subject and your career goal.
+
+Other eligible courses:
+  2. Eligible for Data Science because you meet all requirements; it matches your fav subject.
+  3. Eligible for Engineering because you meet all requirements; it matches your career goal.
+  4. Eligible for Biology because you meet all requirements; it does not match your fav subject or career goal.
+  ...
+```
+
+### Exactly on the minimum
+Petr has exactly 40 credits, the minimum for Computer Science, so he is still eligible.
+```
+========================================
+          Recommended Courses           
+========================================
+Recommendation for Petr (40 credits)
+
+Best match: Computer Science (score 3)
+  Eligible for Computer Science because you meet all requirements; it matches your fav subject and your career goal.
+```
+
+### Check Course: not eligible
+Grace checks Physics with 38 credits and no passed subjects.
+```
+========================================
+                Physics                 
+========================================
+Physics: not eligible
+
+Requirements:
+  - Min credits: 45 (you have 38) [NOT met]
+  - Passed subject: math [NOT met]
+
+Preferences:
+  - Favourite subject: science [no match]
+  - Career goal: research [match]
+```
+
+### Tests
+`py -m pytest -v` runs all 65 tests (loader, engine, backward chaining, end-to-end). All pass.
+
+`py -m pytest tests/end_to_end_test.py -v` runs the sample students through the whole system. All passed
+
 ## Architecture
 ```
 ainl3001-team-project
@@ -72,7 +126,7 @@ ainl3001-team-project
 |-- tests/
 |   |-- loader_test.py [unit tests for load_courses function]
 |   |-- engine_test.py [unit tests for reasoning_engine.py]
-|   |-- end_to_end_test.py [unit tests for student_input.py]
+|   |-- end_to_end_test.py [runs sample students through the whole system]
 |   |-- backward_chaining_test.py [unit tests for backward_chaining.py]
 
 |-- proposal/
@@ -125,3 +179,6 @@ flowchart TD
 **Amy Webb:** course.json + loader, KB tests, README sections, AIMA formulation, backward-chaing, main.py
 
 **Karla Satrapová:** input validation, explanation, output layer, sample students data, end-to-end tests
+
+## Use of AI Tools
+We used AI tools as a study and support aid. They helped us bounce around ideas early on and figure out why errors were happening. Karla also used them to structure her GitHub issues.
